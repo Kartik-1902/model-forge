@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI
 
 from .config import get_settings
 from .tasks.registry import init_registry
+from app.api.routes import training
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,7 @@ def create_app() -> FastAPI:
 
     app.include_router(admin_router, dependencies=[Depends(verify_admin_key)])
     app.include_router(tasks_router, dependencies=[Depends(verify_api_key)])
+    app.include_router(training.router, prefix="/api/v1")
 
     @app.get("/health")
     async def health() -> dict[str, str]:

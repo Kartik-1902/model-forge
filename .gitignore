@@ -30,3 +30,6 @@ data/raw/
 data/processed/
 *.sqlite
 *.db
+
+# Knowledge Vault
+vault*/
