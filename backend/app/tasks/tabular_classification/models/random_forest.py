@@ -1,3 +1,4 @@
+
 import time
 from typing import Any
 
@@ -7,7 +8,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from sklearn.pipeline import Pipeline
 
-from app.tasks.base import EvaluationResult, ModelImplementation, PredictionResult, TrainingResult
+from app.tasks.base import EvaluationResult, ModelImplementation, PredictionResult, TrainingResult, TaskDefinition
 from app.tasks.tabular_classification.config import RandomForestParams
 from app.tasks.tabular_classification.preprocessing import (
     build_preprocessor,
@@ -155,16 +156,12 @@ class RandomForestModel(ModelImplementation):
         joblib.dump(self._pipeline, path)
 
     @classmethod
-    def load(cls, path: str) -> "ModelImplementation":
+    def load(cls, path: str, task: "TaskDefinition") -> "ModelImplementation":
         """
         Reconstructs the model.
         Note: The registry or caller must set the `.task` property or inject it
         after loading, since load() is a classmethod and doesn't get the task directly.
         """
-        # For DI to work, we need a task. We'll pass None for now and let the caller
-        # inject the task later, or we modify the load signature.
-        # For now, we create an instance with None and assume it gets patched if needed,
-        # or the caller uses the registry.
-        instance = cls(task=None)
+        instance = cls(task=task)
         instance._pipeline = joblib.load(path)
         return instance

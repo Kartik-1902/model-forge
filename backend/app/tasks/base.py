@@ -131,7 +131,7 @@ class ModelImplementation(ABC):
 
     @classmethod
     @abstractmethod
-    def load(cls, path: str) -> "ModelImplementation":
+    def load(cls, path: str, task: "TaskDefinition" ) -> "ModelImplementation":
         """Load a previously saved model."""
 
     # ------------------------------------------------------------------

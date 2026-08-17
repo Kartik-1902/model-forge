@@ -75,8 +75,7 @@ def test_random_forest_train_predict_evaluate(model, sample_csv_path, tmp_path):
     model.save(str(save_path))
     assert save_path.exists()
 
-    loaded_model = RandomForestModel.load(str(save_path))
-    loaded_model._task = model.task  # Inject task manually for testing
+    loaded_model = RandomForestModel.load(str(save_path), task=model.task)
 
     # Verify loaded model makes same predictions
     loaded_pred = loaded_model.predict(input_features)

@@ -1,8 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, String
+from sqlalchemy import Boolean, DateTime, String, JSON, UniqueConstraint, Index, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.sql import func
+
+import uuid
 
 
 class Base(DeclarativeBase):
@@ -21,3 +23,28 @@ class APIKey(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+class RegisteredModel(Base):
+    __tablename__ = "registered_models"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    mlflow_run_id: Mapped[str] = mapped_column(String(60), nullable=False)
+    model_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    task_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    version: Mapped[int] = mapped_column(nullable=False)
+    stage: Mapped[str]= mapped_column(String(20), nullable=False, default="Staging")
+    model_card: Mapped[dict] = mapped_column(JSON , nullable=False)
+    registered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    promoted_at: Mapped[datetime | None]= mapped_column(DateTime(timezone=True), nullable=True)
+    registered_by: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("task_name", "model_name", "version", name="uq_model_version"),
+        Index(
+            "ix_one_production_per_model",
+            "task_name", "model_name",
+            unique=True,
+            postgresql_where=text("stage = 'Production'"),
+        ),
+        Index("ix_registered_model_production", "task_name", "model_name", "stage"),
+    )

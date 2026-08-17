@@ -60,11 +60,11 @@ class MockModel(ModelImplementation):
 
     def save(self, path: str) -> None:
         # Create a dummy file to simulate artifact size
-        with open(Path(path) / "model.bin", "wb") as f:
+        with open(Path(path), "wb") as f:
             f.write(b"0" * 1024)  # 1 KB
 
     @classmethod
-    def load(cls, path: str) -> "ModelImplementation":
+    def load(cls, path: str, task: "TaskDefinition") -> "ModelImplementation":
         pass
 
 

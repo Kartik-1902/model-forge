@@ -57,6 +57,9 @@ async def client(test_api_key):
 
     app.dependency_overrides[get_db_session] = override_get_db_session
 
+    from app.core.inference_engine import InferenceEngine
+    app.state.inference_engine = InferenceEngine()
+
     raw_key, _ = test_api_key
     async with AsyncClient(
         transport=ASGITransport(app=app),
