@@ -17,8 +17,13 @@ test_session_maker = async_sessionmaker(test_engine, expire_on_commit=False)
 
 
 @pytest_asyncio.fixture(autouse=True)
-async def setup_db():
-    # pyrefly: ignore [missing-import]
+async def setup_db(monkeypatch):
+    import app.db.database
+    import app.core.prediction_logger
+
+    monkeypatch.setattr(app.db.database, "async_session_maker", test_session_maker)
+    monkeypatch.setattr(app.core.prediction_logger, "async_session_maker", test_session_maker)
+
     from app.tasks.registry import init_registry
 
     init_registry("app.tasks")

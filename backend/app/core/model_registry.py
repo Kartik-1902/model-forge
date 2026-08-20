@@ -127,6 +127,7 @@ class ModelRegistry:
 
             if current_prod:
                 current_prod.stage = ModelStage.ARCHIVED
+                await self._session.flush()
 
             target_model.promoted_at = func.now()
 
@@ -174,9 +175,10 @@ class ModelRegistry:
         if not target_model:
             raise ValueError(f"No previously-Production version found for {task_name}/{model_name} to rollback to")
 
-        # 3. Atomic swap
+        # 3. Atomic swap: demote current, flush, then promote target
         if current_prod:
             current_prod.stage = ModelStage.ARCHIVED
+            await self._session.flush()
 
         target_model.stage = ModelStage.PRODUCTION
         target_model.promoted_at = func.now()
@@ -228,9 +230,10 @@ class ModelRegistry:
         except MultipleResultsFound:
             raise ValueError("Database corruption: Multiple Production models found.")
 
-        # 4. Atomic swap
+        # 4. Atomic swap: demote current, flush, then promote target
         if current_prod:
             current_prod.stage = ModelStage.ARCHIVED
+            await self._session.flush()
 
         target_model.stage = ModelStage.PRODUCTION
         target_model.promoted_at = func.now()

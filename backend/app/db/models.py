@@ -45,6 +45,29 @@ class RegisteredModel(Base):
             "task_name", "model_name",
             unique=True,
             postgresql_where=text("stage = 'Production'"),
+            sqlite_where=text("stage = 'Production'"),
         ),
         Index("ix_registered_model_production", "task_name", "model_name", "stage"),
+    )
+
+
+class PredictionLog(Base):
+    __tablename__ = "prediction_logs"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    task_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    model_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    model_version: Mapped[int] = mapped_column(nullable=False)
+    input_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    input_data: Mapped[dict] = mapped_column(JSON, nullable=False)
+    prediction: Mapped[dict | list | int | float | str | bool] = mapped_column(JSON, nullable=False)
+    confidence: Mapped[float | None] = mapped_column(nullable=True)
+    latency_ms: Mapped[float] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    api_key_name: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    __table_args__ = (
+        Index("ix_prediction_logs_task_model_created", "task_name", "model_name", "created_at"),
     )
