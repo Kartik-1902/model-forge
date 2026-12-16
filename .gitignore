@@ -33,3 +33,6 @@ data/processed/
 
 # Knowledge Vault
 vault*/
+
+# Runtime caches
+model_cache/
