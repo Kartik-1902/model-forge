@@ -1,3 +1,5 @@
+# LOCAL DEVELOPMENT ONLY: default credentials (postgres/postgres, minioadmin/minioadmin)
+# and a publicly readable MinIO 'mlflow' bucket. Do not deploy or expose as-is.
 services:
   redis:
     image: redis:7.2-alpine
