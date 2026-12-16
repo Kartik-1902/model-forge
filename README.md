@@ -2,8 +2,6 @@
 
 A plugin-based ML platform: train scikit-learn models as background jobs, gate them on evaluation metrics, register and promote them through lifecycle stages, and serve the Production version over a REST API with hot reload. Built with FastAPI, Celery + Redis, MLflow, and PostgreSQL.
 
-> Built with AI coding agents (Google Antigravity, Claude Code) under the author's direction and diff-by-diff review.
-
 ## What it does
 
 - **Train asynchronously**: `POST /api/v1/train` queues a Celery job (state: `PENDING` -> `TRAINING` -> `EVALUATING` -> `SUCCESS`/`FAILURE`); runs, params, metrics and the model artifact are tracked in MLflow (artifacts stored in MinIO).
